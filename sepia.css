@@ -4,6 +4,7 @@
    <script src="luccet.js" data-use="https://cdn.luccet.dev/themes/v1/classic.css https://cdn.luccet.dev/themes/v1/sepia.css"></script>
    Alone, it colours a plain note: its background and text, links and highlights.
    Raised to 4.5:1 contrast: line-strong, code comment, code string, code number, code inserted.
+   Plot colours, in order: the link, deleted, highlight, keyword, string and variable colours.
    Built by build.js in github.com/Luccet/themes; edit that, not this file. */
 :root {
   color-scheme: light;
@@ -12,6 +13,7 @@
   --t-warn: #8a5300; --t-code-comment: #6e624f; --t-code-keyword: #8b2252; --t-code-string: #456e27; --t-code-number: #9a4f2b;
   --t-code-function: #2d5a87; --t-code-type: #7a5c00; --t-code-variable: #5a4a7a; --t-code-meta: #8a5300; --t-code-inserted: #456e27;
   --t-code-deleted: #a1301c;
+  --t-plot-1: #2d5a87; --t-plot-2: #a1301c; --t-plot-3: #9e8548; --t-plot-4: #8b2252; --t-plot-5: #4d7a2b; --t-plot-6: #5a4a7a;
 }
 @media (prefers-contrast: more) {
   :root { --t-muted: #3b3024; --t-line: #8f856e; }

@@ -4,6 +4,7 @@
    <script src="luccet.js" data-use="https://cdn.luccet.dev/themes/v1/classic.css https://cdn.luccet.dev/themes/v1/gruvbox-light.css"></script>
    Alone, it colours a plain note: its background and text, links and highlights.
    Raised to 4.5:1 contrast: muted, line-strong, code comment, code string, code function, code type, code meta, code inserted.
+   Plot colours, in order: the link, keyword, string, number, type and function colours.
    Built by build.js in github.com/Luccet/themes; edit that, not this file. */
 :root {
   color-scheme: light;
@@ -12,6 +13,7 @@
   --t-warn: #af3a03; --t-code-comment: #695e54; --t-code-keyword: #9d0006; --t-code-string: #66610c; --t-code-number: #8f3f71;
   --t-code-function: #396a4c; --t-code-type: #86570f; --t-code-variable: #076678; --t-code-meta: #ac3903; --t-code-inserted: #66610c;
   --t-code-deleted: #9d0006;
+  --t-plot-1: #076678; --t-plot-2: #9d0006; --t-plot-3: #79740e; --t-plot-4: #8f3f71; --t-plot-5: #b57614; --t-plot-6: #427b58;
 }
 @media (prefers-contrast: more) {
   :root { --t-muted: #3c3836; --t-line: #958971; }

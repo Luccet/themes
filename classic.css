@@ -10,6 +10,11 @@
   --t-link: #0b62c4; --t-mark: #fff2a8; --t-error: #b3261e; --t-error-bg: #fdecea; --t-warn: #8a5300;
   --t-code-comment: #59636e; --t-code-keyword: #cf222e; --t-code-string: #0a3069; --t-code-number: #0550ae; --t-code-function: #6639ba;
   --t-code-type: #953800; --t-code-variable: #0550ae; --t-code-meta: #116329; --t-code-inserted: #116329; --t-code-deleted: #82071e;
+  /* A chart's series (the plots kit): blue (the link's), green, pink, orange, purple and red, from GitHub's Primer
+     colours as the code colours are, in the order build.js's plotColours gives them, the same hues in dark. test.js
+     checks them as it checks the built themes'; they also keep to OKLCH lightness 0.43-0.77 (light) and 0.48-0.67 (dark), and
+     chroma 0.10 or more, so the six weigh alike. */
+  --t-plot-1: #0b62c4; --t-plot-2: #1a7f37; --t-plot-3: #bf3989; --t-plot-4: #bc4c00; --t-plot-5: #8250df; --t-plot-6: #cf222e;
   --t-font: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
   --t-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --t-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
@@ -21,6 +26,7 @@
     --t-link: #6cb0ff; --t-mark: #5c4d00; --t-error: #ffb4ab; --t-error-bg: #3b1714; --t-warn: #e3b341;
     --t-code-comment: #949da6; --t-code-keyword: #ff7b72; --t-code-string: #a5d6ff; --t-code-number: #79c0ff; --t-code-function: #d2a8ff;
     --t-code-type: #ffa657; --t-code-variable: #79c0ff; --t-code-meta: #7ee787; --t-code-inserted: #7ee787; --t-code-deleted: #ffa198;
+    --t-plot-1: #4493f8; --t-plot-2: #2ea043; --t-plot-3: #db61a2; --t-plot-4: #db6d28; --t-plot-5: #a371f7; --t-plot-6: #f85149;
   }
 }
 html { background: var(--t-bg); color: var(--t-fg); font: var(--t-size)/var(--t-leading) var(--t-font); -webkit-text-size-adjust: 100%; }

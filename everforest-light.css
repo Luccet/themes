@@ -4,6 +4,7 @@
    <script src="luccet.js" data-use="https://cdn.luccet.dev/themes/v1/classic.css https://cdn.luccet.dev/themes/v1/everforest-light.css"></script>
    Alone, it colours a plain note: its background and text, links and highlights.
    Raised to 4.5:1 contrast: muted, line-strong, link, error, warn, code comment, code keyword, code string, code number, code function, code type, code variable, code meta, code inserted, code deleted.
+   Plot colours, in order: the link, type, keyword, string, number and function colours; 3 and 6 moved in lightness to be told apart.
    Built by build.js in github.com/Luccet/themes; edit that, not this file. */
 :root {
   color-scheme: light;
@@ -12,6 +13,7 @@
   --t-warn: #b05a1b; --t-code-comment: #676f66; --t-code-keyword: #bc413e; --t-code-string: #667401; --t-code-number: #a54e8a;
   --t-code-function: #267859; --t-code-type: #8f6600; --t-code-variable: #2d739a; --t-code-meta: #a7551a; --t-code-inserted: #667401;
   --t-code-deleted: #bc413e;
+  --t-plot-1: #3a94c5; --t-plot-2: #b78300; --t-plot-3: #cd272e; --t-plot-4: #859701; --t-plot-5: #d665b3; --t-plot-6: #2b9a71;
 }
 @media (prefers-contrast: more) {
   :root { --t-muted: #5c6a72; --t-line: #8f8d7f; }

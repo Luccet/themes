@@ -20,6 +20,21 @@
 // A palette colour that falls short is mixed toward black or white until it
 // does, and the file's header names it. test.js checks the result.
 //
+// The plot colours, --t-plot-1 … --t-plot-6, are the series of a chart (the
+// plots kit's plot.js and vega-lite.js, github.com/Luccet/plots), in order:
+// six of the family's own colours (PLOT_FROM below), each at 3:1 against the
+// page (4.5:1 for high-contrast), the link colour first. They must be told
+// apart (plotProblems): neighbours, and any two of the first three, by
+// everyone (OKLab ΔE×100 of 8 under protanopia and deuteranopia, simulated as
+// Machado, Oliveira and Fernandes 2009 have it at full severity, and of 15
+// for normal vision; hues 30° apart), and any two of the six in hues 15°
+// apart, so no two are the same colour in another shade. Of the orders that
+// pass, the one whose first three are furthest apart is taken, the same for
+// the light and the dark variant where one passes in both, so a series keeps
+// its hue when the reader's setting changes (plotColours). When none passes,
+// a colour's lightness is moved (its hue kept) until one does, and the file's
+// header names it.
+//
 // classic.css, the reading column, the type and the default palette, is
 // written by hand. The README's table of themes is written here too, and the
 // list of themes in examples/contrast.html, which links the note in each.
@@ -79,6 +94,59 @@ function fromHsl([h, s, l]) {
   return hex([r, g, b].map((v) => (v + l - c / 2) * 255));
 }
 
+// OKLab (Björn Ottosson's), from sRGB made linear, and back; OKLCH from it.
+const toLinear = (h) => rgb(h).map((v) => {
+  const c = v / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+});
+const fromLinear = (c) => hex(c.map((v) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)));
+function oklab([r, g, b]) {
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function linearOf([L, a, b]) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+}
+// [lightness, chroma, hue in degrees].
+function oklch(h) {
+  const [L, a, b] = oklab(toLinear(h));
+  return [L, Math.hypot(a, b), ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360];
+}
+// The colour of that lightness and hue, its chroma lowered until it is one sRGB has.
+function fromOklch(L, C, H) {
+  const [x, y] = [Math.cos((H * Math.PI) / 180), Math.sin((H * Math.PI) / 180)];
+  for (let c = C; c > 0; c -= 0.002) {
+    const lin = linearOf([L, c * x, c * y]);
+    if (lin.every((v) => v >= -1e-4 && v <= 1 + 1e-4)) return fromLinear(lin.map((v) => Math.min(1, Math.max(0, v))));
+  }
+  return fromLinear(linearOf([L, 0, 0]).map((v) => Math.min(1, Math.max(0, v))));
+}
+// Colour vision deficiency at full severity, in linear sRGB (Machado, Oliveira
+// and Fernandes 2009), the model the thresholds below are measured in.
+const CVD = {
+  protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+};
+const seen = (h, kind) => {
+  const c = toLinear(h);
+  return kind ? CVD[kind].map((row) => Math.min(1, Math.max(0, row[0] * c[0] + row[1] * c[1] + row[2] * c[2]))) : c;
+};
+// How far apart two colours look: OKLab distance ×100, for normal vision or one deficiency.
+const deltaE = (a, b, kind) => {
+  const [x, y] = [oklab(seen(a, kind)), oklab(seen(b, kind))];
+  return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+};
+const deltaCvd = (a, b) => Math.min(deltaE(a, b, 'protanopia'), deltaE(a, b, 'deuteranopia'));
+const hueApart = (a, b) => {
+  const d = Math.abs(oklch(a)[2] - oklch(b)[2]);
+  return Math.min(d, 360 - d);
+};
+
 // ---------------------------------------------------------------- palettes
 
 // A variant names the palette's own colours for each role:
@@ -94,6 +162,8 @@ function fromHsl([h, s, l]) {
 //   yellow     highlights, in its hue (resolve), unless mark gives one
 //   code       the code colours (CODE), for addons/code.js: the theme's own
 //              syntax colours
+//   plot       six plot colours, used as given, instead of the six chosen
+//              from the colours above (plotColours)
 const FAMILIES = [
   {
     name: 'solarized',
@@ -279,11 +349,166 @@ const MARK = { light: 1.3, dark: 2.2 };
 
 const PAGE = ['bg', 'fg', 'muted', 'line', 'line-strong', 'soft', 'link', 'mark', 'error', 'error-bg', 'warn'];
 const CODE = ['comment', 'keyword', 'string', 'number', 'function', 'type', 'variable', 'meta', 'inserted', 'deleted'];
-// Every colour property, without its --t-: the page's, then code-*.
-const COLOURS = [...PAGE, ...CODE.map((k) => `code-${k}`)];
+const SERIES = 6;
+const PLOT = Array.from({ length: SERIES }, (_, i) => `plot-${i + 1}`);
+// Every colour property, without its --t-: the page's, then code-*, then plot-*.
+const COLOURS = [...PAGE, ...CODE.map((k) => `code-${k}`), ...PLOT];
 
 // The contrast a code colour needs on a highlighted line, for a family's `min`.
 const onMark = (min) => (min >= 7 ? 4.5 : 3);
+// The contrast a plot colour needs against the page, for a family's `min`:
+// WCAG's 3:1 for what is not text, 4.5:1 for high-contrast.
+const forMarks = (min) => (min >= 7 ? 4.5 : 3);
+
+// ---------------------------------------------------------------- plot colours
+
+// What the plot colours are chosen from, in this order, each with its name in
+// a file's header: a variant's link, its code colours but the comment's, its
+// error, warning and highlight colours.
+const PLOT_FROM = [['link', 'link'], ...CODE.filter((k) => k !== 'comment').map((k) => [`code.${k}`, k]), ['red', 'error'], ['warn', 'warning'], ['yellow', 'highlight']];
+// The pairs everyone must tell apart, as indexes: neighbours (a chart's lines
+// and stacks meet their neighbours) and any two of the first three (in a
+// scatter plot any two meet, and three series are as many as that holds).
+const NEAR = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 2]];
+const EVERY = [];
+for (let i = 0; i < SERIES; i++) for (let j = i + 1; j < SERIES; j++) EVERY.push([i, j]);
+const isNear = ([i, j]) => NEAR.some(([a, b]) => a === i && b === j);
+// How far apart a NEAR pair must be: ΔE for colour-blind and for normal
+// vision, hue in degrees; and the hue any two must be apart.
+const TOLD = { cvd: 8, normal: 15, hue: 30, anyHue: 15 };
+// How well a NEAR pair is told apart: 1 or more when it is.
+const apart = (a, b) => Math.min(deltaCvd(a, b) / TOLD.cvd, deltaE(a, b) / TOLD.normal, hueApart(a, b) / TOLD.hue);
+
+// What keeps `list` from being plot colours on `bg`, for marks that need
+// `need` against it: [] when nothing does. test.js asks it of every file.
+function plotProblems(list, bg, need) {
+  const p = [];
+  if (list.length !== SERIES) return [`${list.length} plot colours, not ${SERIES}`];
+  const odd = list.map((c, i) => (/^#[0-9a-f]{6}$/i.test(c || '') ? null : `--t-plot-${i + 1} is ${c ? `${c}, not #rrggbb` : 'missing'}`)).filter(Boolean);
+  if (odd.length) return odd;
+  list.forEach((c, i) => {
+    const r = contrast(c, bg);
+    if (r < need) p.push(`--t-plot-${i + 1} on --t-bg is ${r.toFixed(2)}:1, under ${need}:1`);
+  });
+  for (const pair of EVERY) {
+    const [i, j] = pair;
+    const [a, b] = [list[i], list[j]];
+    const names = `--t-plot-${i + 1} and --t-plot-${j + 1}`;
+    if (isNear(pair)) {
+      const [cvd, normal, hue] = [deltaCvd(a, b), deltaE(a, b), hueApart(a, b)];
+      if (cvd < TOLD.cvd) p.push(`${names} are ΔE ${cvd.toFixed(1)} apart for colour-blind readers, under ${TOLD.cvd}`);
+      if (normal < TOLD.normal) p.push(`${names} are ΔE ${normal.toFixed(1)} apart, under ${TOLD.normal}`);
+      if (hue < TOLD.hue) p.push(`${names} are ${hue.toFixed(0)}° apart in hue, under ${TOLD.hue}°`);
+    } else if (hueApart(a, b) < TOLD.anyHue) p.push(`${names} are ${hueApart(a, b).toFixed(0)}° apart in hue, under ${TOLD.anyHue}°`);
+  }
+  return p;
+}
+
+// Whether key a comes before key b, each a list of what is wanted most first.
+const better = (a, b) => {
+  for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] > b[i];
+  return false;
+};
+const least = (pairs, f) => Math.min(...pairs.map(([i, j]) => f(i, j)));
+
+// A family's plot colours: for each of its variants `vs`, on its page, for
+// marks that need `need` against it, {list, from, moved}: the colours, the
+// names of those they came from, and the slots whose lightness was moved. A
+// variant's `plot` is taken as given. For the rest, each candidate
+// (PLOT_FROM) is mixed toward black or white until it has the contrast; one
+// that is grey (OKLCH chroma under 0.04), or the same as one before it, in
+// any of them is left out. They all take the same candidates in the same
+// order, so a series keeps its hue when the reader's light or dark setting
+// changes, unless they do not share six or no such order passes in each;
+// then each chooses alone. The order is the first candidate, then the five
+// more that do best, each of these judged in the variant that does worse at
+// it, the first most: any two hues apart, the NEAR pairs told apart, the
+// first three furthest apart, any two furthest apart. Then, in each variant,
+// while a NEAR pair is not told apart, the slot whose lightness moved in
+// steps of 0.02 (its hue and chroma kept) helps most is moved, the smaller
+// step first.
+function plotColours(vs, need) {
+  const chosen = vs.filter((v) => !v.plot);
+  const lists = (chosen.length > 1 && choose(chosen, need)) || chosen.map((v) => {
+    const one = choose([v], need);
+    if (!one) throw new Error(`no plot colours on ${v.bg} from ${PLOT_FROM.length} of its colours: give the variant plot: [six colours]`);
+    return one[0];
+  });
+  let k = 0;
+  return vs.map((v) => {
+    if (!v.plot) return lists[k++];
+    const problems = plotProblems(v.plot, v.bg, need);
+    if (problems.length) throw new Error(`plot: [${v.plot.join(', ')}]: ${problems.join('; ')}`);
+    return { list: v.plot, from: [], moved: [] };
+  });
+}
+
+// The same order of candidates for every variant of `vs` (plotColours), or
+// null when they do not share six or that order is not told apart in one.
+function choose(vs, need) {
+  const cands = []; // {name, colours: one for each of vs}
+  for (const [role, name] of PLOT_FROM) {
+    const colours = vs.map((v, k) => {
+      const c = role.startsWith('code.') ? v.code[role.slice(5)] : v[role];
+      if (!c) return null;
+      let out = c;
+      for (let i = 1; i <= 50 && contrast(out, v.bg) < need; i++) out = mix(c, isLight(v.bg) ? '#000000' : '#ffffff', i / 50);
+      return contrast(out, v.bg) < need || oklch(out)[1] < 0.04 || cands.some((x) => x.colours[k] === out) ? null : out;
+    });
+    if (colours.every(Boolean)) cands.push({ name, colours });
+  }
+  if (cands.length < SERIES) return null;
+  const A = vs.map((_, k) => cands.map((a) => cands.map((b) => apart(a.colours[k], b.colours[k]))));
+  const H = vs.map((_, k) => cands.map((a) => cands.map((b) => hueApart(a.colours[k], b.colours[k]))));
+  let best = null;
+  const pick = [0];
+  const visit = (used) => {
+    if (pick.length === SERIES) {
+      const keys = vs.map((_, k) => {
+        const on = (m) => (i, j) => m[k][pick[i]][pick[j]];
+        return [Math.min(1, least(EVERY, on(H)) / TOLD.anyHue), Math.min(1, least(NEAR, on(A))), least([[0, 1], [0, 2], [1, 2]], on(A)), least(EVERY, on(A))];
+      });
+      const key = keys.reduce((x, y) => x.map((n, i) => Math.min(n, y[i])));
+      if (!best || better(key, best.key)) best = { key, pick: pick.slice() };
+      return;
+    }
+    for (let i = 1; i < cands.length; i++) {
+      if (used & (1 << i)) continue;
+      pick.push(i);
+      visit(used | (1 << i));
+      pick.pop();
+    }
+  };
+  visit(1);
+  const from = best.pick.map((i) => cands[i].name);
+  const out = vs.map((v, k) => ({ ...toldApart(best.pick.map((i) => cands[i].colours[k]), v.bg, need), from }));
+  return out.every((o, k) => !plotProblems(o.list, vs[k].bg, need).length) ? out : null;
+}
+
+// `list` with lightness moved until its NEAR pairs are told apart, as far as
+// that goes (plotColours): {list, moved}.
+function toldApart(list, bg, need) {
+  const near = (l) => least(NEAR, (i, j) => apart(l[i], l[j]));
+  const moved = new Set();
+  for (let round = 0; round < 12 && near(list) < 1; round++) {
+    let step = null;
+    for (let k = 1; k < SERIES; k++) {
+      const [L, C, h] = oklch(list[k]);
+      for (let s = -10; s <= 10; s++) {
+        const c = s && fromOklch(L + s * 0.02, C, h);
+        if (!c || contrast(c, bg) < need) continue;
+        const l = list.slice();
+        l[k] = c;
+        const key = [near(l), -Math.abs(s), least(EVERY, (i, j) => apart(l[i], l[j]))];
+        if (!step || better(key, step.key)) step = { key, l, k };
+      }
+    }
+    if (!step || step.key[0] <= near(list) + 1e-9) break;
+    list = step.l;
+    moved.add(step.k + 1);
+  }
+  return { list, moved: [...moved].sort((a, b) => a - b) };
+}
 
 // A variant's colours, each text colour raised to what it needs against what
 // it is drawn on, and the roles that needed it.
@@ -333,11 +558,17 @@ function resolve(v, min) {
 
 // ---------------------------------------------------------------- writing
 
-// Five to a line, the page's colours then the code's.
+// Five to a line, the page's colours then the code's; the plot colours on a
+// line of their own.
+const TEXTUAL = COLOURS.filter((k) => !PLOT.includes(k));
 const declarations = (c, indent) =>
-  COLOURS.map((_, i) => i)
-    .filter((i) => i % 5 === 0)
-    .map((i) => indent + COLOURS.slice(i, i + 5).map((k) => `--t-${k}: ${c[k]};`).join(' '))
+  [
+    ...TEXTUAL.map((_, i) => i)
+      .filter((i) => i % 5 === 0)
+      .map((i) => TEXTUAL.slice(i, i + 5)),
+    PLOT,
+  ]
+    .map((keys) => indent + keys.map((k) => `--t-${k}: ${c[k]};`).join(' '))
     .join('\n');
 
 // The colours applied to the page, as classic.css applies them, so a theme
@@ -358,6 +589,9 @@ const MODE = {
   dark: 'Dark for every reader.',
 };
 
+// "a, b and c".
+const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : String(xs[0]));
+
 // One file: `variants` holds the resolved light and/or dark palette.
 function sheet(family, file, mode, variants) {
   const min = family.min || 4.5;
@@ -372,6 +606,13 @@ function sheet(family, file, mode, variants) {
     '   Alone, it colours a plain note: its background and text, links and highlights.',
   ];
   if (raised.length) head.push(`   Raised to ${min}:1 contrast: ${raised.join('; ')}.`);
+  // Where the plot colours came from, and which were moved in lightness to be told apart.
+  for (const [which, r] of Object.entries(variants)) {
+    const { from, moved } = r.plot;
+    if (!from.length) continue;
+    const slots = moved.length ? `; ${and(moved)} moved in lightness to be told apart` : '';
+    head.push(`   Plot colours${mode === 'auto' ? ` (${which})` : ''}, in order: the ${and(from)} colours${slots}.`);
+  }
   head.push('   Built by build.js in github.com/Luccet/themes; edit that, not this file. */');
   const body = [];
   if (mode === 'auto') {
@@ -393,8 +634,12 @@ function build() {
   for (const f of FAMILIES) {
     const min = f.min || 4.5;
     const v = {};
-    if (f.light) v.light = resolve(f.light, min);
-    if (f.dark) v.dark = resolve(f.dark, min);
+    const schemes = ['light', 'dark'].filter((w) => f[w]);
+    const plots = plotColours(schemes.map((w) => f[w]), forMarks(min));
+    schemes.forEach((w, i) => {
+      v[w] = { ...resolve(f[w], min), plot: plots[i] };
+      PLOT.forEach((k, j) => (v[w].colours[k] = plots[i].list[j]));
+    });
     if (v.light && v.dark) {
       files[`${f.name}.css`] = sheet(f, `${f.name}.css`, 'auto', v);
       files[`${f.name}-light.css`] = sheet(f, `${f.name}-light.css`, 'light', { light: v.light });
@@ -480,6 +725,6 @@ function main() {
   console.log(`wrote ${done}`);
 }
 
-module.exports = { FAMILIES, PAGE, CODE, COLOURS, APPLY, CLASSIC, build, table, resolve, onMark, contrast, luminance, isLight };
+module.exports = { FAMILIES, PAGE, CODE, PLOT, COLOURS, APPLY, CLASSIC, build, table, resolve, onMark, forMarks, plotColours, plotProblems, contrast, luminance, isLight };
 
 if (require.main === module) main();

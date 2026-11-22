@@ -6,8 +6,10 @@
 // contrast (4.5:1, 7:1 for high-contrast) against what it is drawn on, and
 // every code colour too on the code background, with 3:1 (high-contrast
 // 4.5:1) on a highlighted line; a control's border is 3:1 against the page;
-// each answers prefers-contrast and applies its colours to the page.
-// classic.css: its light and dark palettes pass the same contrast checks,
+// the six plot colours are 3:1 (4.5:1) against the page and told apart, by
+// colour-blind readers too; each answers prefers-contrast and applies its
+// colours to the page.
+// classic.css: its light and dark palettes pass the same contrast and plot checks,
 // text in a highlight is the text colour, it answers prefers-contrast, and
 // its size is in rem. README.md lists every file. (Print and forced colours
 // are luccet.css's, set !important, so no theme repeats them.) The notes in
@@ -40,7 +42,7 @@ function test(name, fn) {
 }
 
 // A file's modes: {light|dark|auto-light|auto-dark|print: {scheme, colours}}.
-const props = (block) => Object.fromEntries([...block.matchAll(/(?<![\w-])(--t-[a-z-]+|color-scheme):\s*([^;]+);/g)].map((m) => [m[1].replace(/^--t-/, ''), m[2].trim()]));
+const props = (block) => Object.fromEntries([...block.matchAll(/(?<![\w-])(--t-[a-z0-9-]+|color-scheme):\s*([^;]+);/g)].map((m) => [m[1].replace(/^--t-/, ''), m[2].trim()]));
 function modes(css) {
   const at = (re) => {
     const m = re.exec(css);
@@ -112,6 +114,23 @@ test('every text and code colour reaches its contrast against what it is drawn o
     const f = family(n);
     const min = (f && f.min) || 4.5;
     for (const [mode, c] of Object.entries(modes(fs.readFileSync(path.join(DIR, n), 'utf8')))) pairs(`${n} (${mode})`, c, min, p);
+  }
+});
+
+// The marks of a chart: the six plot colours, in order, each at 3:1 against
+// the page (4.5:1 for high-contrast), and told apart (build.js,
+// plotProblems): neighbours and the first three by everyone, colour-blind
+// readers too, and any two of the six in hue.
+test('the six plot colours stand out from the page and are told apart, by colour-blind readers too (build.js: plotProblems)', (p) => {
+  for (const n of files) {
+    const f = family(n);
+    const need = T.forMarks((f && f.min) || 4.5);
+    for (const [mode, c] of Object.entries(modes(fs.readFileSync(path.join(DIR, n), 'utf8')))) {
+      for (const problem of T.plotProblems(T.PLOT.map((k) => expand(c[k] || '')), expand(c.bg), need)) p.push(`${n} (${mode}): ${problem}`);
+    }
+  }
+  for (const [mode, c] of Object.entries(modes(classic))) {
+    for (const problem of T.plotProblems(T.PLOT.map((k) => expand(c[k] || '')), expand(c.bg), T.forMarks(4.5))) p.push(`classic.css (${mode}): ${problem}`);
   }
 });
 

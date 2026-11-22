@@ -4,6 +4,8 @@
    <script src="luccet.js" data-use="https://cdn.luccet.dev/themes/v1/classic.css https://cdn.luccet.dev/themes/v1/tokyo-night.css"></script>
    Alone, it colours a plain note: its background and text, links and highlights.
    Raised to 4.5:1 contrast: fg, muted, line-strong, link, error, warn, code comment, code keyword, code string, code number, code function, code type, code variable, code meta, code inserted, code deleted (light); muted, line-strong, code comment, code deleted (dark).
+   Plot colours (light), in order: the link, variable, number, type, deleted and string colours.
+   Plot colours (dark), in order: the link, variable, number, type, deleted and string colours.
    Built by build.js in github.com/Luccet/themes; edit that, not this file. */
 :root {
   color-scheme: light dark;
@@ -12,6 +14,7 @@
   --t-warn: #9c5100; --t-code-comment: #545a74; --t-code-keyword: #7440b7; --t-code-string: #4a6230; --t-code-number: #8e4a00;
   --t-code-function: #215aa8; --t-code-type: #136472; --t-code-variable: #32655e; --t-code-meta: #006385; --t-code-inserted: #4a6230;
   --t-code-deleted: #b01e49;
+  --t-plot-1: #2e7de9; --t-plot-2: #387068; --t-plot-3: #b15c00; --t-plot-4: #188092; --t-plot-5: #f52a65; --t-plot-6: #587539;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -20,6 +23,7 @@
     --t-warn: #ff9e64; --t-code-comment: #9a9fb8; --t-code-keyword: #bb9af7; --t-code-string: #9ece6a; --t-code-number: #ff9e64;
     --t-code-function: #7aa2f7; --t-code-type: #2ac3de; --t-code-variable: #73daca; --t-code-meta: #7dcfff; --t-code-inserted: #9ece6a;
     --t-code-deleted: #f77990;
+    --t-plot-1: #7aa2f7; --t-plot-2: #73daca; --t-plot-3: #ff9e64; --t-plot-4: #2ac3de; --t-plot-5: #f7768e; --t-plot-6: #9ece6a;
   }
 }
 @media (prefers-contrast: more) {

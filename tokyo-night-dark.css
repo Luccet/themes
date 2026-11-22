@@ -4,6 +4,7 @@
    <script src="luccet.js" data-use="https://cdn.luccet.dev/themes/v1/classic.css https://cdn.luccet.dev/themes/v1/tokyo-night-dark.css"></script>
    Alone, it colours a plain note: its background and text, links and highlights.
    Raised to 4.5:1 contrast: muted, line-strong, code comment, code deleted.
+   Plot colours, in order: the link, variable, number, type, deleted and string colours.
    Built by build.js in github.com/Luccet/themes; edit that, not this file. */
 :root {
   color-scheme: dark;
@@ -12,6 +13,7 @@
   --t-warn: #ff9e64; --t-code-comment: #9a9fb8; --t-code-keyword: #bb9af7; --t-code-string: #9ece6a; --t-code-number: #ff9e64;
   --t-code-function: #7aa2f7; --t-code-type: #2ac3de; --t-code-variable: #73daca; --t-code-meta: #7dcfff; --t-code-inserted: #9ece6a;
   --t-code-deleted: #f77990;
+  --t-plot-1: #7aa2f7; --t-plot-2: #73daca; --t-plot-3: #ff9e64; --t-plot-4: #2ac3de; --t-plot-5: #f7768e; --t-plot-6: #9ece6a;
 }
 @media (prefers-contrast: more) {
   :root { --t-muted: #c0caf5; --t-line: #656977; }

@@ -4,6 +4,7 @@
    <script src="luccet.js" data-use="https://cdn.luccet.dev/themes/v1/classic.css https://cdn.luccet.dev/themes/v1/high-contrast-dark.css"></script>
    Alone, it colours a plain note: its background and text, links and highlights.
    Raised to 7:1 contrast: code deleted.
+   Plot colours, in order: the link, number, type, variable, function and string colours; 3 moved in lightness to be told apart.
    Built by build.js in github.com/Luccet/themes; edit that, not this file. */
 :root {
   color-scheme: dark;
@@ -12,6 +13,7 @@
   --t-warn: #ffd24d; --t-code-comment: #d0d0d0; --t-code-keyword: #9ecbff; --t-code-string: #9dff9d; --t-code-number: #ffc380;
   --t-code-function: #e0b0ff; --t-code-type: #80ffff; --t-code-variable: #ffe08a; --t-code-meta: #ffd24d; --t-code-inserted: #9dff9d;
   --t-code-deleted: #ffacac;
+  --t-plot-1: #a8ccff; --t-plot-2: #ffc380; --t-plot-3: #32bdbd; --t-plot-4: #ffe08a; --t-plot-5: #e0b0ff; --t-plot-6: #9dff9d;
 }
 @media (prefers-contrast: more) {
   :root { --t-muted: #ffffff; --t-line: #8a8a8a; }

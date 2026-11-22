@@ -4,6 +4,8 @@
    <script src="luccet.js" data-use="https://cdn.luccet.dev/themes/v1/classic.css https://cdn.luccet.dev/themes/v1/catppuccin.css"></script>
    Alone, it colours a plain note: its background and text, links and highlights.
    Raised to 4.5:1 contrast: muted, line-strong, link, error, warn, code comment, code keyword, code string, code number, code function, code type, code variable, code meta, code inserted, code deleted (light); line-strong, code comment (dark).
+   Plot colours (light), in order: the link, type, deleted, meta, keyword and string colours.
+   Plot colours (dark), in order: the link, type, deleted, meta, keyword and string colours.
    Built by build.js in github.com/Luccet/themes; edit that, not this file. */
 :root {
   color-scheme: light dark;
@@ -12,6 +14,7 @@
   --t-warn: #bc4a08; --t-code-comment: #666879; --t-code-keyword: #8538ea; --t-code-string: #2f7620; --t-code-number: #b24608;
   --t-code-function: #1c5ee1; --t-code-type: #8f5b13; --t-code-variable: #bd3944; --t-code-meta: #127277; --t-code-inserted: #2f7620;
   --t-code-deleted: #ce0f38;
+  --t-plot-1: #1e66f5; --t-plot-2: #c07a19; --t-plot-3: #d20f39; --t-plot-4: #179299; --t-plot-5: #8839ef; --t-plot-6: #3f9d2a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -20,6 +23,7 @@
     --t-warn: #fab387; --t-code-comment: #9ea3ba; --t-code-keyword: #cba6f7; --t-code-string: #a6e3a1; --t-code-number: #fab387;
     --t-code-function: #89b4fa; --t-code-type: #f9e2af; --t-code-variable: #eba0ac; --t-code-meta: #94e2d5; --t-code-inserted: #a6e3a1;
     --t-code-deleted: #f38ba8;
+    --t-plot-1: #89b4fa; --t-plot-2: #f9e2af; --t-plot-3: #f38ba8; --t-plot-4: #94e2d5; --t-plot-5: #cba6f7; --t-plot-6: #a6e3a1;
   }
 }
 @media (prefers-contrast: more) {

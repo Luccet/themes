@@ -4,6 +4,7 @@
    <script src="luccet.js" data-use="https://cdn.luccet.dev/themes/v1/classic.css https://cdn.luccet.dev/themes/v1/github-light.css"></script>
    Alone, it colours a plain note: its background and text, links and highlights.
    Raised to 4.5:1 contrast: line-strong.
+   Plot colours, in order: the link, deleted, warning, meta, function and type colours; 3 moved in lightness to be told apart.
    Built by build.js in github.com/Luccet/themes; edit that, not this file. */
 :root {
   color-scheme: light;
@@ -12,6 +13,7 @@
   --t-warn: #9a6700; --t-code-comment: #59636e; --t-code-keyword: #cf222e; --t-code-string: #0a3069; --t-code-number: #0550ae;
   --t-code-function: #6639ba; --t-code-type: #953800; --t-code-variable: #0550ae; --t-code-meta: #116329; --t-code-inserted: #116329;
   --t-code-deleted: #82071e;
+  --t-plot-1: #0969da; --t-plot-2: #82071e; --t-plot-3: #c08b39; --t-plot-4: #116329; --t-plot-5: #6639ba; --t-plot-6: #953800;
 }
 @media (prefers-contrast: more) {
   :root { --t-muted: #1f2328; --t-line: #8e9498; }
